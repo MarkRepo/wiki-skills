@@ -35,9 +35,22 @@ sed -i '' "s|raw/assets/${BOOK_NAME}/|assets/${BOOK_NAME}/|g" raw/"${BOOK_NAME}_
 
 ## 后续步骤
 
-转换为 Markdown 后，按 CLAUDE.md 中的 **Ingest 操作规范** 执行：
-1. 读取转换后的 markdown，分析内容，识别实体、概念、事件
-2. 更新或新建 wiki 页面
-3. 将原始 `.epub` 移至 `raw/`（转换后的 `.md` 已在 `raw/` 中）
-4. 更新 index.md 和 log.md
-5. 确保 inbox 清空
+转换完成后：
+
+### 1. 判断读取策略
+
+```bash
+wc -c raw/"${BOOK_NAME}_converted.md"   # 字节数 ÷ 4 = 估算 token 数
+```
+
+按 CLAUDE.md **大文件 Ingest 策略** 判断：
+- `< 800k tokens` → 策略一：单 Agent，一条消息并行发出所有 Read，一次综合
+- `≥ 800k tokens` → 策略二：按章节分 Agent，每组并行读取后汇总
+
+### 2. 按 CLAUDE.md Ingest 操作规范执行
+
+读取全文后：识别实体/概念/事件 → 更新或新建 wiki 页面 → 更新 index.md 和 log.md → 评分
+
+### 3. 清理
+
+将原始 `.epub` 留在 `raw/`（转换后的 `.md` 已在 `raw/` 中），确保 inbox 清空。
